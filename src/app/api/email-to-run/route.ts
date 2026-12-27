@@ -10,6 +10,7 @@ import { sendNotification } from "@/lib/email/notifications";
 import { bookingReceivedEmail } from "@/lib/email/templates";
 import { pinConsolid8SameDayBackloads } from "@/lib/email-parse/consolid8-rules";
 import { extractJsonObject } from "@/lib/email-parse/claude-json";
+import { dateRule } from "@/lib/email-parse/date-rules";
 
 /**
  * Parsing an inbound email means a Claude call (with up to three retries and
@@ -289,7 +290,7 @@ IMPORTANT RULES:
 - "regular" runs go from a base/depot to a destination and back
 - "backload" runs are collections from a specific location (often listed separately at the bottom, or marked as backload/return load/collection)
 - Backloads are typically extra jobs added after the main runs, collected from a named location
-- For dates: if only day/month given, assume year is 2026. If no date found, use "${todayISO()}"
+- ${dateRule(todayISO())}
 - Times should be in 24hr HH:MM format
 - Known customers in the system: ${customerNames.join(", ")}. Match to the closest one if possible.
 - Known depot/location postcodes:

@@ -32,6 +32,7 @@ import { normalizePostcode } from "@/lib/postcode-utils";
 import { haversineKm, type LngLat } from "@/lib/geo-utils";
 import { timeToMinutes } from "@/lib/time-utils";
 import { buildSchedule, type ScheduleRow } from "@/lib/portal/planning";
+import SendToPlanner from "@/components/portal/SendToPlanner";
 
 type Stop = {
   id: string;
@@ -698,6 +699,11 @@ export default function PlanRoutePage() {
     await deleteTemplateAction(id);
   }
 
+  function runDates(): string[] {
+    if (!repeatMonFri) return [date];
+    return Array.from({ length: repeatWeeks * 7 }, (_, i) => addDays(repeatStartDate, i)).filter(isWeekday);
+  }
+
   async function createRuns() {
     if (!rawText.trim()) {
       setRouteError("Paste your postcodes first.");
@@ -711,17 +717,7 @@ export default function PlanRoutePage() {
     setSaveMessage("");
     setSaving(true);
 
-    let dates: string[] = [];
-    if (!repeatMonFri) {
-      dates = [date];
-    } else {
-      const start = repeatStartDate;
-      const totalDays = repeatWeeks * 7;
-      for (let i = 0; i < totalDays; i++) {
-        const d = addDays(start, i);
-        if (isWeekday(d)) dates.push(d);
-      }
-    }
+    const dates = runDates();
 
     const from = normalizePostcode(fromPostcode);
 
@@ -1328,6 +1324,25 @@ export default function PlanRoutePage() {
               </SortableContext>
             </DndContext>
           )}
+        </div>
+
+        <div className="mt-6">
+          <SendToPlanner
+            customer={customer}
+            basePostcode={allCustomers.find((c) => c.name === customer)?.base_postcode}
+            dates={runDates()}
+            rawText={rawText}
+            backload={routeType === "backload"}
+            fromPostcode={fromPostcode}
+            collectFromPostcode={collectFromPostcode}
+            collectionTime={collectionTime}
+            collectionDate={collectionDate}
+            vehicle={vehicle}
+            loadRef={loadRef}
+            scheduleRows={scheduleRows}
+            legRows={legRows}
+            serviceMins={serviceMins}
+          />
         </div>
 
         {scheduleRows.length > 0 && (

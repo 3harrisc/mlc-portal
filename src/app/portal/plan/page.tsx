@@ -63,6 +63,7 @@ import {
   orderStopsRespectingBookings,
 } from "@/lib/portal/planning";
 import Icon from "@/components/portal/Icon";
+import SendToPlanner from "@/components/portal/SendToPlanner";
 import { useToast } from "@/components/portal/ToastContext";
 
 const MAPBOX_STYLE = "mapbox://styles/mapbox/light-v11";
@@ -570,6 +571,13 @@ export default function PlanPage() {
   }
 
   // ── Save runs ──
+  function runDates(): string[] {
+    if (!repeatMonFri) return [date];
+    return Array.from({ length: repeatWeeks * 7 }, (_, i) =>
+      addDays(repeatStartDate, i),
+    ).filter(isWeekday);
+  }
+
   async function createRuns() {
     if (!rawText.trim()) {
       showToast("Paste your postcodes first.", "err");
@@ -581,16 +589,7 @@ export default function PlanPage() {
     }
     setSaving(true);
 
-    let dates: string[] = [];
-    if (!repeatMonFri) {
-      dates = [date];
-    } else {
-      const totalDays = repeatWeeks * 7;
-      for (let i = 0; i < totalDays; i++) {
-        const d = addDays(repeatStartDate, i);
-        if (isWeekday(d)) dates.push(d);
-      }
-    }
+    const dates = runDates();
 
     const from = normalizePostcode(fromPostcode);
     const to = returnToBase
@@ -1292,6 +1291,23 @@ export default function PlanPage() {
           </div>
         )}
       </div>
+
+      <SendToPlanner
+        customer={customer}
+        basePostcode={currentCust?.base_postcode}
+        dates={runDates()}
+        rawText={rawText}
+        backload={routeType === "backload"}
+        fromPostcode={fromPostcode}
+        collectFromPostcode={collectFromPostcode}
+        collectionTime={collectionTime}
+        collectionDate={collectionDate}
+        vehicle={vehicle}
+        loadRef={loadRef}
+        scheduleRows={scheduleRows}
+        legRows={legRows}
+        serviceMins={serviceMins}
+      />
 
       {/* ── Templates / Repeat / Save ── */}
       <div className="three-col" style={{ marginBottom: 16 }}>
